@@ -201,8 +201,8 @@
                 ]
             },
             {
-                "tab": "Pricing",
-                "icon": "dollar-sign",
+                "tab": "AI Chat",
+                "icon": "sparkles",
                 "pages": ["docs/pricing"]
             },
             {
