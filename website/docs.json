@@ -202,7 +202,7 @@
             },
             {
                 "tab": "AI Chat",
-                "icon": "sparkles",
+                "icon": "message-circle",
                 "pages": ["docs/pricing"]
             },
             {
