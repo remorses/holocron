@@ -278,6 +278,31 @@ test.describe("navigation", () => {
     await expect(page.locator("code.language-ts .token.keyword").first()).toBeVisible();
   });
 
+  test("revealing the active sidebar row never scrolls the page", async ({ page }) => {
+    // Short viewport: the home hero pushes the sidebar below the fold, so
+    // scrollIntoView on the active row used to scroll the window down to it.
+    await page.setViewportSize({ width: 1280, height: 220 });
+    const settle = () =>
+      page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
+    const nav = page.getByRole("navigation", { name: "Navigation" });
+    const homeRow = nav.getByRole("link", { name: "Welcome to Test Docs" });
+    const readScroll = () =>
+      homeRow.evaluate((row) => ({
+        scrollY: window.scrollY,
+        rowBelowFold: row.getBoundingClientRect().top + window.scrollY > window.innerHeight,
+      }));
+
+    await page.goto("/", { waitUntil: "networkidle" });
+    await settle();
+    expect(await readScroll()).toEqual({ scrollY: 0, rowBelowFold: true });
+
+    await page.goto("/getting-started", { waitUntil: "networkidle" });
+    await homeRow.click();
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("heading", { name: "Overview" })).toBeAttached();
+    await settle();
+    expect(await readScroll()).toEqual({ scrollY: 0, rowBelowFold: true });
+  });
   test("sidebar contains links to all pages", async ({ request }) => {
     const response = await request.get("/", {
       headers: { "sec-fetch-dest": "document" },

@@ -83,17 +83,41 @@ function useSidebarTreeContext(): SidebarTreeContextValue {
   return value
 }
 
+/** Like `scrollIntoView({ block: 'nearest' })`, but scrolls only the closest
+ *  scroll container. scrollIntoView also scrolls the window, which pushed the
+ *  page title under the sticky header when a hero put the sidebar below the fold. */
+export function scrollRowIntoView(el: HTMLElement) {
+  const container = closestScrollContainer(el)
+  if (!container) return
+  const row = el.getBoundingClientRect()
+  const box = container.getBoundingClientRect()
+  const top = box.top + container.clientTop
+  // clientHeight is rounded to whole pixels, the rect is not.
+  const bottom = Math.min(box.bottom, top + container.clientHeight)
+  // Round away from the row: scrollTop snaps to whole pixels and would leave a sliver hidden.
+  if (row.top < top) container.scrollTop = Math.floor(container.scrollTop + row.top - top)
+  else if (row.bottom > bottom) container.scrollTop = Math.ceil(container.scrollTop + row.bottom - bottom)
+}
+
+function closestScrollContainer(el: HTMLElement): HTMLElement | null {
+  for (let node = el.parentElement; node && node !== document.body; node = node.parentElement) {
+    const { overflowY } = getComputedStyle(node)
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) return node
+  }
+  return null
+}
+
 /** Module-level so the Link ref identity is stable. Inline arrows would
  *  re-attach every render and re-scroll the nav. Wait a frame so the nav
- *  has its real height; `nearest` is then a no-op when the row already
- *  fits. Skip hidden mobile nav. */
+ *  has its real height; `scrollRowIntoView` is then a no-op when the row
+ *  already fits. Skip hidden mobile nav. */
 function revealActiveNavItem(el: HTMLAnchorElement | null) {
   if (!el) return
   requestAnimationFrame(() => {
     if (!el.isConnected) return
     const nav = el.closest('.slot-sidebar-nav')
     if (!(nav instanceof HTMLElement) || nav.clientHeight === 0) return
-    el.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    scrollRowIntoView(el)
   })
 }
 

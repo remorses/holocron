@@ -17,7 +17,7 @@ import { useHolocronData } from '../../router.ts'
 import { buildSearchEntries, buildSidebarAnchors, collectAncestorGroupKeys, collectDefaultExpandedKeys, resolveActiveNavigationTabs, type SidebarAnchor } from '../../site-data.ts'
 import { SearchIcon } from '../markdown/icons.tsx'
 import { Icon, resolveIconColor } from '../icon.tsx'
-import { NavGroupNode, SidebarTreeProvider, sidebarRowSpacing } from './nav-tree.tsx'
+import { NavGroupNode, SidebarTreeProvider, scrollRowIntoView, sidebarRowSpacing } from './nav-tree.tsx'
 import { setChatDrawerState } from '../../chat/chat-store.ts'
 import { startNewChat } from '../../chat/chat-submit.ts'
 import { navStore } from '../../lib/nav-store.ts'
@@ -195,13 +195,13 @@ export function SideNav() {
         flushSync(() => {
           setHighlightedIndex((prev) => (prev + 1) % focusableHrefs.length)
         })
-        highlightedRef.current?.scrollIntoView({ block: 'nearest' })
+        if (highlightedRef.current) scrollRowIntoView(highlightedRef.current)
       } else if (e.key === 'ArrowUp') {
         e.preventDefault()
         flushSync(() => {
           setHighlightedIndex((prev) => (prev - 1 + focusableHrefs.length) % focusableHrefs.length)
         })
-        highlightedRef.current?.scrollIntoView({ block: 'nearest' })
+        if (highlightedRef.current) scrollRowIntoView(highlightedRef.current)
       } else if (e.key === 'Enter') {
         e.preventDefault()
         const href = focusableHrefs[highlightedIndex]
