@@ -1,5 +1,10 @@
 # @holocron.so/vite
 
+## 0.39.3
+
+1. **Keep the page title visible.** Opening a page or following a link now scrolls only the sidebar to reveal the active link. The page stays at the top even when a large hero pushes the sidebar below the fold.
+2. **Align sidebar labels and icons** with the left edge of the search box, tab, and logo.
+
 ## 0.39.2
 
 1. **Native controls now follow the site theme.** Holocron sets `color-scheme: dark` on dark pages and `color-scheme: light` otherwise. On dark sites the theme picker and version dropdown popups, form fields and scrollbars now render dark. Before, they used the browser default and showed light popups with almost invisible text on Windows and Linux. The standalone chat widget does the same.
