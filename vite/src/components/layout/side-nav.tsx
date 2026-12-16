@@ -230,9 +230,7 @@ export function SideNav() {
 
   return (
     <aside className='flex flex-col max-w-(--grid-nav-width) min-h-0 text-(length:--sidebar-font-size)'>
-      {/* Search input — leading magnifier icon + "/" hotkey kbd on the right.
-          No horizontal padding: the input's border box then starts and ends
-          exactly where the nav rows' hover pills do. */}
+      {/* Search input with a leading magnifier and shortcut hint. */}
       <div className='pb-(--sidebar-group-margin-top) flex items-center relative shrink-0'>
         <span
           aria-hidden='true'
@@ -305,16 +303,11 @@ export function SideNav() {
         )}
       </div>
 
-      {/* Rows cancel their own `--sidebar-row-padding-x` with a negative inline
-          margin, so the nav reserves exactly that much padding: a row's hover
-          pill then sits flush with this element's horizontal clip edge and
-          keeps all four rounded corners. Negative `margin-inline-end` pulls
-           the nav edge back out so the reserved scrollbar gutter sits outside
-           the aside instead of eating row width; padding stays symmetric so a
-           pill ends flush against that gutter. */}
+      {/* Extend the scroll area on both sides so highlights fit inside it
+          and row content aligns with the search box. */}
       <nav
         aria-label='Navigation'
-        className='slot-sidebar-nav overflow-y-auto scrollbar-stable scrollbar-hover min-h-0 -mr-(--sidebar-row-padding-x) pb-[calc(24em/14)] flex flex-col gap-[calc(8em/14)]'
+        className='slot-sidebar-nav overflow-y-auto scrollbar-stable scrollbar-hover min-h-0 -mx-(--sidebar-row-padding-x) pb-[calc(24em/14)] flex flex-col gap-[calc(8em/14)]'
         style={{ paddingInline: 'var(--sidebar-row-padding-x)' }}
       >
         {showSearchWithAi && (
